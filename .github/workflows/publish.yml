@@ -1,0 +1,27 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # trusted publishing: npm checks this workflow instead of a stored token
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Trusted publishing needs npm 11.5.1 or newer
+        run: npm install -g npm@latest
+      - run: npm test
+      - run: npm publish --access public
+        env:
+          # Only used for the very first upload, before trusted publishing can be set up. Delete the secret after.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
