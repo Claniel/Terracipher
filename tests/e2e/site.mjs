@@ -99,6 +99,10 @@ for (const name of wanted) {
     await p2.waitForFunction(() => document.querySelector("#decoded").textContent === "GOLD AT 40");
     assert.equal(await p2.isVisible("#read"), true);
     assert.equal(await p2.isVisible("#write"), false);
+    // Pasting another link into the same tab works too.
+    const other = await encode("hi");
+    await p2.goto(`${URL0}#t=${other.map((w) => w.turns.join("")).join("-")}`);
+    await p2.waitForFunction(() => document.querySelector("#decoded").textContent === "HI");
     await p2.close();
   });
 
