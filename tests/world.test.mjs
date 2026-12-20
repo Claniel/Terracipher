@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { encode } from "../docs/codec.js";
 import { layout, commands, datapackFiles, slug, zip, crc32, facingFor } from "../docs/world.js";
+import { toArrows as toArrowsOf } from "../docs/codec.js";
 
 test("layout keeps words whole and puts a gap between them", async () => {
   const words = await encode("ab cd");
@@ -80,4 +81,19 @@ test("the zip opens with a normal unzip tool and is the same every time", async 
   assert.deepEqual(JSON.parse(out[0]).sort(), Object.keys(files).sort());
   assert.equal(out.slice(1).join("\n").trim(), files["pack.mcmeta"].trim());
   assert.ok(readFileSync(join(dir, "p.zip")).length > 100);
+});
+
+test("the command line writes, reads and makes data packs", async () => {
+  const cli = join(process.cwd(), "bin/terracipher.mjs");
+  const run = (...a) => execFileSync(process.execPath, [cli, ...a]).toString().trim();
+  const arrows = run("gg ez");
+  assert.equal(arrows, toArrowsOf(await encode("gg ez")));
+  assert.equal(run("--decode", arrows), "GG EZ");
+  const locked = run("--password", "pw", "gg ez");
+  assert.notEqual(locked, arrows);
+  assert.equal(run("--decode", locked, "--password", "pw"), "GG EZ");
+  const dir = mkdtempSync(join(tmpdir(), "tc-cli-"));
+  const msg = run("--datapack", "hi there", "--out", join(dir, "x.zip"));
+  assert.match(msg, /function terracipher:hi_there/);
+  assert.equal(readFileSync(join(dir, "x.zip")).readUInt32LE(0), 0x04034b50);
 });

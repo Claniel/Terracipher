@@ -1,10 +1,42 @@
 {
   "name": "terracipher",
   "version": "1.0.0",
-  "private": true,
-  "description": "A secret language for Minecraft, written with the way blocks are turned.",
+  "description": "A secret language for Minecraft, written with the way blocks are turned. Encode, decode and make data packs that build the message.",
+  "keywords": [
+    "minecraft",
+    "cipher",
+    "secret-language",
+    "conlang",
+    "datapack",
+    "glazed-terracotta",
+    "puzzle",
+    "encoding"
+  ],
+  "homepage": "https://claniel.github.io/Terracipher/",
+  "bugs": "https://github.com/Claniel/Terracipher/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Claniel/Terracipher.git"
+  },
+  "funding": "https://github.com/sponsors/Claniel",
   "license": "MIT",
+  "author": "Claniel",
   "type": "module",
+  "exports": {
+    ".": "./docs/codec.js",
+    "./world": "./docs/world.js"
+  },
+  "bin": {
+    "terracipher": "bin/terracipher.mjs"
+  },
+  "files": [
+    "docs/codec.js",
+    "docs/world.js",
+    "bin/terracipher.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browsers": "node tests/e2e/site.mjs"

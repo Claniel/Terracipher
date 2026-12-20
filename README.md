@@ -60,6 +60,23 @@ Letters from other alphabets and accents are spelled with plain letters (`Ж` be
 
 **With a data pack.** Press **⬇ Data pack** on the site, put the zip in your world's `datapacks` folder and run `/reload`. Stand where the message should start, look the way it should read and run `/function terracipher:<name>` (the site tells you the name, cheats must be on). It replaces the ground blocks in front of you, so try it somewhere safe first. With a password, the data pack doesn't contain your text at all.
 
+## In the terminal or in your code
+
+```sh
+npx terracipher "meet me at spawn"            # arrows to paste in a chat
+npx terracipher --decode "→→↓↑→←→ →→←↓"        # back to text
+npx terracipher --datapack "meet me at spawn"  # a data pack that builds it
+```
+
+```js
+import { encode, decode, toArrows } from "terracipher";
+import { datapackFiles, zip } from "terracipher/world";
+
+const words = await encode("gg ez", "optional password");
+console.log(toArrows(words));
+console.log(await decode(words.map((w) => w.turns), "optional password")); // GG EZ
+```
+
 ## About the password
 
 The password adds extra turns to every letter, picked from a SHA-256 hash of it, so the same word looks completely different. It's a fun lock for a game, **not real encryption**: someone who knows the language and tries hard can still guess a short message. Don't use it for real secrets.
