@@ -1,0 +1,15 @@
+{
+  "name": "terracipher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A secret language for Minecraft, written with the way blocks are turned.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browsers": "node tests/e2e/site.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

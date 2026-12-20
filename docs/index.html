@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terracipher: a secret language made of Minecraft blocks</title>
+<meta name="description" content="Write secret messages in Minecraft with the way blocks are turned. Translate, learn the language in five minutes and get a data pack that builds your message.">
+<meta property="og:title" content="Terracipher: a secret language made of Minecraft blocks">
+<meta property="og:description" content="Only people who know the language can read it. Learn it in five minutes.">
+<meta property="og:image" content="https://claniel.github.io/Terracipher/preview.png">
+<meta name="theme-color" content="#130d19">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="icon.png" alt="" width="32" height="32"> Terracipher</a>
+  <nav>
+    <button class="tab" data-tab="write" aria-selected="true">Write</button>
+    <button class="tab" data-tab="read">Read</button>
+    <button class="tab" data-tab="learn">Learn</button>
+    <button class="tab" data-tab="build">In Minecraft</button>
+  </nav>
+</header>
+
+<main>
+  <section id="write" class="panel" aria-label="Write">
+    <h1>A secret language made of <em>turned blocks</em>.</h1>
+    <p class="lead">Type a message and it becomes a row of arrow blocks. Anyone can walk past it. Only people who know Terracipher can read it.</p>
+    <div class="card">
+      <label for="text">Your message</label>
+      <textarea id="text" rows="2" maxlength="300" spellcheck="false">Meet me at spawn</textarea>
+      <div id="warn" class="warn" hidden></div>
+      <details class="secret">
+        <summary>🔒 Add a password (optional)</summary>
+        <p>The blocks change, and only friends who know the password can read them. A fun lock for a game, not real encryption.</p>
+        <input id="password" type="text" autocomplete="off" spellcheck="false" placeholder="password">
+      </details>
+    </div>
+    <div class="card out">
+      <div id="tiles" class="tiles" aria-live="polite"></div>
+      <div class="row">
+        <code id="arrows" class="arrows"></code>
+      </div>
+      <div class="row buttons">
+        <button id="copyArrows" class="btn">Copy arrows</button>
+        <button id="copyLink" class="btn ghost">Copy link</button>
+        <button id="download" class="btn ghost">⬇ Data pack</button>
+      </div>
+      <p class="hint">Paste the arrows in any chat. The link opens the blocks without showing the text.</p>
+    </div>
+  </section>
+
+  <section id="read" class="panel" aria-label="Read" hidden>
+    <h1>Read a message</h1>
+    <p class="lead">Paste arrows from a chat, or tap the blocks below to turn them until they match what you see.</p>
+    <div class="card">
+      <label for="arrowsIn">Arrows</label>
+      <textarea id="arrowsIn" rows="2" spellcheck="false" placeholder="→→↓↑→←→ →→←↓"></textarea>
+      <label for="readPassword">Password, if it has one</label>
+      <input id="readPassword" type="text" autocomplete="off" spellcheck="false" placeholder="no password">
+      <div class="decoded"><span>It says</span><strong id="decoded">…</strong></div>
+    </div>
+    <div class="card">
+      <div class="row between"><strong>Tap to turn</strong><span><button id="addLetter" class="btn small">+ letter</button> <button id="addWord" class="btn small ghost">+ word</button> <button id="clearPad" class="btn small ghost">Clear</button></span></div>
+      <div id="pad" class="tiles pad"></div>
+    </div>
+  </section>
+
+  <section id="learn" class="panel" aria-label="Learn" hidden>
+    <h1>Learn it in five minutes</h1>
+    <ol class="lessons">
+      <li class="lesson">
+        <h2>1. The key block</h2>
+        <p>Every word starts with a <b>key</b>. Its arrow points the way you read the word.</p>
+        <div class="tiles demo" data-demo="0"></div>
+      </li>
+      <li class="lesson">
+        <h2>2. Count the turns</h2>
+        <p>Compare every other block with the key. Same way is <b>0</b>. A quarter turn to the right is <b>1</b>. Turned around is <b>2</b>. A quarter turn to the left is <b>3</b>.</p>
+        <div class="tiles demo labels" data-demo="0 0 1 2 3"></div>
+      </li>
+      <li class="lesson">
+        <h2>3. Three blocks make a letter</h2>
+        <p>The <b>first</b> block picks the row of the table: → letters A to P, ↓ letters Q to Z and marks, ← numbers, ↑ symbols.</p>
+        <p>The <b>second</b> picks a group of four: → A B C D, ↓ E F G H, ← I J K L, ↑ M N O P.</p>
+        <p>The <b>third</b> picks the letter in the group. So <b>H</b> is → ↓ ↑: first row, second group, fourth letter.</p>
+        <div class="tiles demo" data-word="H"></div>
+        <p class="tip">Remember the first letters of the groups: <b>A E I M</b> and <b>Q U Y !</b></p>
+      </li>
+      <li class="lesson">
+        <h2>4. Words and gaps</h2>
+        <p>Leave a gap between words. Every word gets its own key, so words can point any way, even up and down like a crossword.</p>
+        <div class="tiles demo" data-word="GG EZ"></div>
+      </li>
+    </ol>
+
+    <div class="card">
+      <div class="row between"><h2>The whole table</h2><button id="toggleTable" class="btn small ghost">Show</button></div>
+      <div id="table" class="table" hidden></div>
+    </div>
+
+    <div class="card practice">
+      <div class="row between"><h2>Practice</h2><span class="score">⭐ <b id="score">0</b> · best streak <b id="best">0</b></span></div>
+      <div class="row buttons"><button class="btn small mode" data-mode="read" aria-pressed="true">Read a word</button><button class="btn small ghost mode" data-mode="write" aria-pressed="false">Write a word</button></div>
+      <div id="quiz"></div>
+    </div>
+  </section>
+
+  <section id="build" class="panel" aria-label="In Minecraft" hidden>
+    <h1>Write it in your world</h1>
+    <div class="card">
+      <h2>By hand, in survival too</h2>
+      <ol class="steps">
+        <li>Use <b>magenta glazed terracotta</b>. It has an arrow on it.</li>
+        <li>The arrow points the way you are looking when you place the block. For the key, look the way you want the word to read.</li>
+        <li>For every other block, turn yourself to the right by its number of quarter turns, then place it: 0 straight, 1 right, 2 behind you, 3 left.</li>
+        <li>Leave one empty spot or a different block between words.</li>
+      </ol>
+      <p class="hint">Open <b>Write</b>, type your message, and copy the blocks one by one.</p>
+    </div>
+    <div class="card">
+      <h2>Or let a data pack build it</h2>
+      <ol class="steps">
+        <li>On the <b>Write</b> page press <b>⬇ Data pack</b>.</li>
+        <li>Put the zip in your world's <code>datapacks</code> folder (Singleplayer, Edit, Open World Folder) and run <code>/reload</code>.</li>
+        <li>Stand where the message should start, look the way it should read and run <code>/function terracipher:</code> plus the name shown after the download. Cheats must be on.</li>
+      </ol>
+      <p class="hint">Tested in the real game on Minecraft 1.21.4 and 26.4.1. It replaces the ground blocks in front of you, so try it somewhere safe first.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Free and open source · <a href="https://github.com/Claniel/Terracipher">GitHub</a> · <a href="https://github.com/sponsors/Claniel">💖 Sponsor</a><br>
+  Everything runs in your browser. Nothing you type is sent anywhere.<br>
+  Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+</footer>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "terracipher-gametest",
+  "version": "1.0.0",
+  "name": "Terracipher game test",
+  "description": "Checks Terracipher data packs inside the real game.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.terracipher.gametest.WriteTest"]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "fabric-api": "*",
+    "minecraft": "*"
+  }
+}
