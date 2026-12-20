@@ -336,8 +336,10 @@ $("#score").textContent = stats.score;
 $("#best").textContent = stats.best;
 
 // --- Start ---
-const hash = new URLSearchParams(location.hash.slice(1));
-if (hash.get("t")) {
+/** Opens a shared link (#t=...) in Read. Also when the link is opened in a tab that already shows the site. */
+function openFromHash() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (!hash.get("t")) return false;
   pad = hash
     .get("t")
     .split("-")
@@ -348,8 +350,9 @@ if (hash.get("t")) {
   if (hash.get("lock")) toast("This message has a password");
   drawPad();
   padChanged();
-} else {
-  drawPad();
+  return true;
 }
+window.addEventListener("hashchange", openFromHash);
+if (!openFromHash()) drawPad();
 updateWrite();
 nextQuestion();
